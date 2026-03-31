@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Break Test Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1a1a1a;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border: 0.5px solid #e0ddd6;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #999;
+      margin-bottom: 1rem;
+    }
+
+    .row { display: flex; gap: 12px; margin-bottom: 0; }
+    .field { flex: 1; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a1a1a;
+      background: #fafaf8;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #7c6fcf;
+      background: #fff;
+    }
+
+    .dice-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .dice-row .field { flex: 1; }
+
+    .btn-roll {
+      flex: 0 0 auto;
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #f5f4f0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-roll:active { background: #e8e6e0; }
+
+    .btn-calc {
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      border: none;
+      background: #4a3fb5;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.25rem;
+    }
+
+    .btn-calc:active { background: #3a2fa0; }
+
+    .result-card {
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .result-give   { background: #e6f7f1; border: 1px solid #9fd9c3; }
+    .result-fbigo  { background: #fef6e6; border: 1px solid #f5c97a; }
+    .result-break  { background: #fdeaea; border: 1px solid #f0a0a0; }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 5px;
+    }
+
+    .label-give  { color: #0f6e56; }
+    .label-fbigo { color: #854f0b; }
+    .label-break { color: #a32d2d; }
+
+    .result-outcome {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .outcome-give  { color: #0f6e56; }
+    .outcome-fbigo { color: #854f0b; }
+    .outcome-break { color: #a32d2d; }
+
+    .result-detail {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #444;
+    }
+
+    .dice-summary {
+      font-size: 13px;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    .dice-summary span { color: #333; font-weight: 600; }
+
+    .helper {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Break Test</h1>
+  <p class="subtitle">Warhammer: The Old World</p>
+
+  <div class="card">
+    <p class="card-title">Combat info</p>
+    <div class="row" style="margin-bottom: 1rem;">
+      <div class="field">
+        <label>Loser's leadership</label>
+        <input type="number" id="leadership" min="1" max="10" value="8" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Result difference</label>
+        <input type="number" id="difference" min="0" max="20" value="2" inputmode="numeric" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Loser's unit strength</label>
+        <input type="number" id="us-loser" min="1" max="200" value="10" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Winner's unit strength</label>
+        <input type="number" id="us-winner" min="1" max="200" value="10" inputmode="numeric" />
+      </div>
+    </div>
+    <p class="helper">Use the General's Ld if within 12" (18" if Large Target). Enter unit strengths after removing casualties.</p>
+  </div>
+
+  <div class="card">
+    <p class="card-title">2D6 roll</p>
+    <div class="dice-row">
+      <div class="field">
+        <label>Die 1</label>
+        <input type="number" id="die1" min="1" max="6" placeholder="1–6" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Die 2</label>
+        <input type="number" id="die2" min="1" max="6" placeholder="1–6" inputmode="numeric" />
+      </div>
+      <button class="btn-roll" onclick="rollDice()">Roll for me</button>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">Calculate result</button>
+
+  <div id="result-card" class="result-card">
+    <p id="result-label" class="result-label"></p>
+    <p id="result-outcome" class="result-outcome"></p>
+    <p id="result-detail" class="result-detail"></p>
+    <p id="dice-summary" class="dice-summary"></p>
+  </div>
+
+  <script>
+    function rollDice() {
+      document.getElementById('die1').value = Math.ceil(Math.random() * 6);
+      document.getElementById('die2').value = Math.ceil(Math.random() * 6);
+    }
+
+    function calculate() {
+      const ld       = parseInt(document.getElementById('leadership').value) || 0;
+      const diff     = parseInt(document.getElementById('difference').value) || 0;
+      const usLoser  = parseInt(document.getElementById('us-loser').value)   || 1;
+      const usWinner = parseInt(document.getElementById('us-winner').value)  || 1;
+      const d1       = parseInt(document.getElementById('die1').value);
+      const d2       = parseInt(document.getElementById('die2').value);
+
+      if (!d1 || !d2 || d1 < 1 || d1 > 6 || d2 < 1 || d2 > 6) {
+        alert('Please enter dice values between 1 and 6, or tap Roll for me.');
+        return;
+      }
+
+      const natural    = d1 + d2;
+      const modified   = natural + diff;
+      const overwhelmed = usWinner > usLoser * 2;
+
+      let label, outcome, detail, cardClass, labelClass, outcomeClass;
+
+      if (natural === 2) {
+        label       = 'Give Ground';
+        outcome     = 'Give Ground';
+        detail      = 'Natural double 1 always gives ground. The unit moves 2" directly back, maintaining its formation. Combat continues next turn.';
+        cardClass   = 'result-give';
+        labelClass  = 'label-give';
+        outcomeClass = 'outcome-give';
+      } else if (natural > ld) {
+        label       = 'Broken';
+        outcome     = 'Break & Flee!';
+        detail      = `Natural roll of ${natural} exceeded Leadership of ${ld}. The unit immediately flees directly away from the enemy with the highest unit strength.`;
+        cardClass   = 'result-break';
+        labelClass  = 'label-break';
+        outcomeClass = 'outcome-break';
+      } else if (modified <= ld) {
+        label       = 'Give Ground';
+        outcome     = 'Give Ground';
+        detail      = `Modified roll of ${modified} is within Leadership of ${ld}. The unit moves 2" directly back. Combat continues next turn.`;
+        cardClass   = 'result-give';
+        labelClass  = 'label-give';
+        outcomeClass = 'outcome-give';
+      } else if (overwhelmed) {
+        label       = 'Broken';
+        outcome     = 'Break & Flee!';
+        detail      = `Would be FBIGO, but winner's unit strength (${usWinner}) is more than double the loser's (${usLoser}). The unit breaks and flees instead.`;
+        cardClass   = 'result-break';
+        labelClass  = 'label-break';
+        outcomeClass = 'outcome-break';
+      } else {
+        label       = 'Falling Back';
+        outcome     = 'Fall Back in Good Order';
+        detail      = `Natural ${natural} is within Ld ${ld}, but modified ${modified} exceeds it. The unit makes a flee move (roll 2D6, discard lowest) and automatically rallies at the end.`;
+        cardClass   = 'result-fbigo';
+        labelClass  = 'label-fbigo';
+        outcomeClass = 'outcome-fbigo';
+      }
+
+      const card = document.getElementById('result-card');
+      card.className = 'result-card ' + cardClass;
+      card.style.display = 'block';
+
+      document.getElementById('result-label').className   = 'result-label ' + labelClass;
+      document.getElementById('result-label').textContent = label;
+
+      document.getElementById('result-outcome').className   = 'result-outcome ' + outcomeClass;
+      document.getElementById('result-outcome').textContent = outcome;
+
+      document.getElementById('result-detail').textContent = detail;
+      document.getElementById('dice-summary').innerHTML =
+        `Rolled <span>${d1}</span> + <span>${d2}</span> = <span>${natural}</span> natural &nbsp;·&nbsp; <span>${modified}</span> modified`;
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+
+</body>
+</html>
